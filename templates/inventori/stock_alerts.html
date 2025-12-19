@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Stock Alerts - Inventori{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            🚨 Stock Alerts
+            {% if active_alerts_count > 0 %}
+            <span class="badge bg-danger">{{ active_alerts_count }} Active</span>
+            {% endif %}
+        </h1>
+        <div>
+            <a href="{% url 'inventori:index' %}" class="btn btn-outline-secondary">
+                ← Back to Inventory
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="btn-group" role="group">
+                        <a href="?status=active" class="btn btn-outline-primary {% if request.GET.status == 'active' %}active{% endif %}">
+                            Active ({{ active_alerts_count }})
+                        </a>
+                        <a href="?status=resolved" class="btn btn-outline-success {% if request.GET.status == 'resolved' %}active{% endif %}">
+                            Resolved
+                        </a>
+                        <a href="?" class="btn btn-outline-secondary {% if not request.GET.status %}active{% endif %}">
+                            All
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts List -->
+    <div class="card">
+        <div class="card-body">
+            {% if alerts %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Produk</th>
+                            <th>Message</th>
+                            <th>Severity</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in alerts %}
+                        <tr class="{% if alert.is_resolved %}table-success{% elif alert.severity == 'CRITICAL' %}table-danger{% elif alert.severity == 'HIGH' %}table-warning{% endif %}">
+                            <td>
+                                {% if alert.is_resolved %}
+                                <span class="badge bg-success">Resolved</span>
+                                {% else %}
+                                <span class="badge bg-danger">Active</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ alert.produk.nama_barang }}</strong>
+                                <br>
+                                <small class="text-muted">Stok: {{ alert.produk.stok }} | Prediksi: {{ alert.produk.stok_prediksi }}</small>
+                            </td>
+                            <td>{{ alert.message }}</td>
+                            <td>
+                                {% if alert.severity == 'CRITICAL' %}
+                                <span class="badge bg-danger">CRITICAL</span>
+                                {% elif alert.severity == 'HIGH' %}
+                                <span class="badge bg-warning">HIGH</span>
+                                {% elif alert.severity == 'MEDIUM' %}
+                                <span class="badge bg-info">MEDIUM</span>
+                                {% else %}
+                                <span class="badge bg-secondary">LOW</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>{{ alert.created_at|date:"d/m/Y H:i" }}</small>
+                                {% if alert.resolved_at %}
+                                <br>
+                                <small class="text-success">Resolved: {{ alert.resolved_at|date:"d/m/Y H:i" }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if not alert.is_resolved %}
+                                <form method="post" action="{% url 'inventori:resolve_alert' alert.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-success btn-sm" title="Mark as resolved">
+                                        ✓
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <a href="{% url 'inventori:produk_detail' alert.produk.id %}" class="btn btn-info btn-sm" title="View product">
+                                    👁️
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <div class="mb-3">
+                    <i class="fas fa-check-circle fa-3x text-success"></i>
+                </div>
+                <h4>No Alerts Found</h4>
+                <p class="text-muted">All systems are running smoothly!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

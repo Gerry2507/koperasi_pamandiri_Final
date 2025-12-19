@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Koperasi Pamandiri POS{% endblock %}
+
+{% block content %}
+
+<style>
+    .welcome-box {
+        background: linear-gradient(135deg, #0066cc, #0099ff);
+        padding: 50px 30px;
+        border-radius: 15px;
+        color: white;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .stats-box {
+        background: #ffffff;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        transition: 0.3s;
+        text-align: center;
+    }
+
+    .stats-box:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .stats-icon {
+        font-size: 40px;
+        margin-bottom: 10px;
+    }
+
+    .stats-number {
+        font-size: 36px;
+        font-weight: bold;
+    }
+
+    .stats-label {
+        font-size: 18px;
+        color: #555;
+        margin-top: 5px;
+    }
+</style>
+
+<div class="container mt-5">
+
+    <!-- Welcome Banner -->
+    <div class="welcome-box text-center">
+        <h1>Selamat Datang Di Website POS Koperasi Pamandiri</h1>
+        <p class="mt-3" style="font-size: 18px;">
+            Sistem POS untuk mendukung efisiensi dan pengelolaan inventori yang lebih baik.
+        </p>
+    </div>
+
+    <!-- Statistik Produk -->
+    <div class="row mt-5 justify-content-center">
+
+        <!-- Total Produk-->
+        <div class="col-md-4 mb-4 offset-md-0">
+            <div class="stats-box">
+                <div class="stats-icon text-primary">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <div class="stats-number">{{ total_produk }}</div>
+                <div class="stats-label">Total Produk</div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

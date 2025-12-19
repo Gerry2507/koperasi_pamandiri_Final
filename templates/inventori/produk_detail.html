@@ -1,0 +1,102 @@
+<!-- {% extends 'base.html' %}
+
+{% block title %}Detail Produk - {{ produk.nama_barang }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Detail Produk</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'inventori:index' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Kembali ke Inventori
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">{{ produk.nama_barang }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Kode Produk</th>
+                                <td>{{ produk.kode }}</td>
+                            </tr>
+                            <tr>
+                                <th>Nama Barang</th>
+                                <td>{{ produk.nama_barang }}</td>
+                            </tr>
+                            <tr>
+                                <th>Kategori</th>
+                                <td>{{ produk.golongan.nama }}</td>
+                            </tr>
+                            <tr>
+                                <th>Satuan</th>
+                                <td>{{ produk.satuan.nama }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Harga Beli</th>
+                                <td>Rp {{ produk.harga_beli|floatformat:0 }}</td>
+                            </tr>
+                            <tr>
+                                <th>Harga Jual</th>
+                                <td>Rp {{ produk.harga_jual|floatformat:0 }}</td>
+                            </tr>
+                            <tr>
+                                <th>Stok</th>
+                                <td>
+                                    {{ produk.stok }}
+                                    {% if produk.status_stok == 'rendah' %}
+                                        <span class="badge bg-warning ms-2">Stok Rendah</span>
+                                    {% elif produk.status_stok == 'habis' %}
+                                        <span class="badge bg-danger ms-2">Stok Habis</span>
+                                    {% else %}
+                                        <span class="badge bg-success ms-2">Stok Aman</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Stok Minimum</th>
+                                <td>{{ produk.stok_minimum }}</td>
+                            </tr>
+                            <tr>
+                                <th>Margin</th>
+                                <td>{{ produk.margin|floatformat:1 }}%</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Informasi</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Dibuat:</strong> {{ produk.created_at|date:"d M Y H:i" }}</p>
+                <p><strong>Diupdate:</strong> {{ produk.updated_at|date:"d M Y H:i" }}</p>
+                
+                <div class="mt-3">
+                    <a href="#" class="btn btn-warning btn-sm">
+                        <i class="fas fa-edit"></i> Edit Produk
+                    </a>
+                    <a href="#" class="btn btn-danger btn-sm">
+                        <i class="fas fa-trash"></i> Hapus
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} -->

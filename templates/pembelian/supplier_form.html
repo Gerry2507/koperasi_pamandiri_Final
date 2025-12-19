@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Koperasi Pamandiri ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'pembelian:supplier_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Kembali
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="id_nama" class="form-label">Nama Supplier *</label>
+                        <input type="text" class="form-control" id="id_nama" name="nama" 
+                               value="{{ form.nama.value|default:'' }}" required>
+                        {% if form.nama.errors %}
+                            <div class="text-danger">{{ form.nama.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_alamat" class="form-label">Alamat *</label>
+                        <textarea class="form-control" id="id_alamat" name="alamat" rows="3" required>{{ form.alamat.value|default:'' }}</textarea>
+                        {% if form.alamat.errors %}
+                            <div class="text-danger">{{ form.alamat.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="id_telepon" class="form-label">Telepon *</label>
+                                <input type="text" class="form-control" id="id_telepon" name="telepon" 
+                                       value="{{ form.telepon.value|default:'' }}" required>
+                                {% if form.telepon.errors %}
+                                    <div class="text-danger">{{ form.telepon.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="id_email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="id_email" name="email" 
+                                       value="{{ form.email.value|default:'' }}">
+                                {% if form.email.errors %}
+                                    <div class="text-danger">{{ form.email.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Simpan Supplier
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Informasi</h5>
+                <p>Kode supplier akan digenerate otomatis oleh sistem.</p>
+                <p>Pastikan data supplier diisi dengan benar untuk kemudahan proses pembelian.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

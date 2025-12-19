@@ -1,0 +1,221 @@
+<!-- templates/penjualan/pos.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Daftar Produk -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><i class="fas fa-boxes"></i> Daftar Produk Tersedia</h5>
+                        <div class="d-flex align-items-center">
+                            <!-- DATE PICKER -->
+                            <div class="me-3">
+                                <label class="text-white me-2"><strong>Tanggal:</strong></label>
+                                <input type="date" id="tanggal-penjualan" class="form-control form-control-sm" 
+                                       value="{% now 'Y-m-d' %}"
+                                       max="{% now 'Y-m-d' %}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="product-list">
+                        {% for product in products %}
+                        <div class="col-md-3 mb-3">
+                            <div class="card product-card h-100 shadow-sm" 
+                                 data-product-id="{{ product.id }}" 
+                                 data-product-name="{{ product.nama_barang }}"
+                                 data-product-price="{{ product.harga_jual }}" 
+                                 data-product-stock="{{ product.stok }}"
+                                 data-product-code="{{ product.kode }}">
+                                <div class="card-body text-center">
+                                    <div class="product-badge {% if product.stok < 10 %}bg-warning{% else %}bg-success{% endif %} text-white px-2 py-1 rounded mb-2">
+                                        Stok: {{ product.stok }}
+                                    </div>
+                                    <h6 class="card-title product-name" style="font-size: 0.9rem; min-height: 40px;">
+                                        {{ product.nama_barang }}
+                                    </h6>
+                                    <p class="text-muted small mb-1">{{ product.kode }}</p>
+                                    <p class="text-primary font-weight-bold mb-2">Rp {{ product.harga_jual }}</p>
+                                    {% if product.stok > 0 %}
+                                    <button class="btn btn-sm btn-outline-primary add-to-cart-btn">
+                                        <i class="fas fa-cart-plus"></i> Tambah
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-sm btn-outline-secondary" disabled>
+                                        Stok Habis
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-center">
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i> Tidak ada produk tersedia.
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Keranjang Belanja -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0"><i class="fas fa-shopping-cart"></i> Keranjang Belanja</h5>
+                </div>
+                <div class="card-body">
+                    <div id="cart-items" style="max-height: 400px; overflow-y: auto;">
+                        <div class="text-center text-muted py-4" id="empty-cart-message">
+                            <i class="fas fa-shopping-cart fa-2x mb-2"></i><br>
+                            Keranjang belanja kosong
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3 border-top pt-3">
+                        <div class="form-group mb-3">
+                            <label class="form-label"><strong>Catatan Transaksi:</strong></label>
+                            <textarea id="catatan-input" class="form-control" rows="2" placeholder="Opsional: catatan untuk transaksi..."></textarea>
+                        </div>
+                        
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Total Items:</strong></div>
+                            <div class="col-6 text-end"><span id="total-items">0</span> items</div>
+                        </div>
+                        
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Subtotal:</strong></div>
+                            <div class="col-6 text-end">Rp <span id="subtotal-amount">0</span></div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6"><h5><strong>Total:</strong></h5></div>
+                            <div class="col-6 text-end"><h5 class="text-success">Rp <span id="total-amount">0</span></h5></div>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label class="form-label"><strong>Bayar:</strong></label>
+                            <input type="number" id="bayar-input" class="form-control form-control-lg" min="0" step="1000" placeholder="0">
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label class="form-label"><strong>Kembalian:</strong></label>
+                            <input type="text" id="kembalian-display" class="form-control form-control-lg bg-light" readonly value="0">
+                        </div>
+                        
+                        <button id="process-sale" class="btn btn-success btn-lg w-100 mt-3" disabled>
+                            <i class="fas fa-check-circle"></i> PROSES PENJUALAN
+                        </button>
+                        
+                        <button id="clear-cart" class="btn btn-outline-secondary w-100 mt-2">
+                            <i class="fas fa-trash"></i> Kosongkan Keranjang
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fas fa-check-circle"></i> Transaksi Berhasil</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                </div>
+                <h4 class="text-success mb-3" id="success-transaction-number"></h4>
+                <div class="row text-start">
+                    <div class="col-6"><strong>Total:</strong></div>
+                    <div class="col-6">Rp <span id="success-total"></span></div>
+                    
+                    <div class="col-6"><strong>Bayar:</strong></div>
+                    <div class="col-6">Rp <span id="success-bayar"></span></div>
+                    
+                    <div class="col-6"><strong>Kembalian:</strong></div>
+                    <div class="col-6">Rp <span id="success-kembalian"></span></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                <a href="{% url 'penjualan:transaksi_list' %}" class="btn btn-primary">
+                    <i class="fas fa-history"></i> Lihat Riwayat
+                </a>
+                <button type="button" class="btn btn-success" onclick="window.location.reload()">
+                    <i class="fas fa-receipt"></i> Transaksi Baru
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Error Modal -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Error</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="error-message"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pos.js' %}"></script>
+
+<script>
+// Date Picker Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const tanggalInput = document.getElementById('tanggal-penjualan');
+    
+    // Set max date to today
+    const today = new Date().toISOString().split('T')[0];
+    if (tanggalInput) {
+        tanggalInput.max = today;
+        
+        // Validate date selection
+        tanggalInput.addEventListener('change', function() {
+            const selectedDate = new Date(this.value);
+            const today = new Date();
+            
+            if (selectedDate > today) {
+                alert('Tanggal penjualan tidak boleh lebih dari hari ini!');
+                this.value = today.toISOString().split('T')[0];
+            }
+        });
+    }
+});
+</script>
+
+<style>
+.product-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9rem;
+    min-height: 40px;
+    line-height: 1.2;
+}
+</style>
+{% endblock %}

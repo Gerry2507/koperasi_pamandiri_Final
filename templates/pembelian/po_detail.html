@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Detail PO - {{ po.nomor_po }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Detail Purchase Order</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'pembelian:index' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Kembali
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">{{ po.nomor_po }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Supplier:</strong> {{ po.supplier.nama }}<br>
+                        <strong>Tanggal:</strong> {{ po.tanggal|date:"d M Y" }}<br>
+                        <strong>Dibuat oleh:</strong> {{ po.created_by.username }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Status:</strong> 
+                        {% if po.status == 'draft' %}
+                            <span class="badge bg-secondary">Draft</span>
+                        {% elif po.status == 'diproses' %}
+                            <span class="badge bg-info">Diproses</span>
+                        {% elif po.status == 'diterima' %}
+                            <span class="badge bg-success">Diterima</span>
+                        {% else %}
+                            <span class="badge bg-danger">Dibatalkan</span>
+                        {% endif %}
+                        <br>
+                        <strong>Total Items:</strong> {{ po.total_items }}<br>
+                        <strong>Total Harga:</strong> Rp {{ po.total_harga|floatformat:0 }}
+                    </div>
+                </div>
+                
+                {% if po.catatan %}
+                <div class="mb-3">
+                    <strong>Catatan:</strong><br>
+                    {{ po.catatan }}
+                </div>
+                {% endif %}
+                
+                <!-- Items -->
+                <h6>Items:</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Produk</th>
+                                <th>Quantity</th>
+                                <th>Harga</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in po.items.all %}
+                            <tr>
+                                <td>{{ item.produk.nama_barang }}</td>
+                                <td>{{ item.quantity }} {{ item.produk.satuan.nama }}</td>
+                                <td>Rp {{ item.harga|floatformat:0 }}</td>
+                                <td>Rp {{ item.subtotal|floatformat:0 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Aksi</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'pembelian:update_po_status' po.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Ubah Status</label>
+                        <select class="form-control" id="status" name="status">
+                            <option value="draft" {% if po.status == 'draft' %}selected{% endif %}>Draft</option>
+                            <option value="diproses" {% if po.status == 'diproses' %}selected{% endif %}>Diproses</option>
+                            <option value="diterima" {% if po.status == 'diterima' %}selected{% endif %}>Diterima</option>
+                            <option value="dibatalkan" {% if po.status == 'dibatalkan' %}selected{% endif %}>Dibatalkan</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-sync"></i> Update Status
+                    </button>
+                </form>
+                
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <strong>Note:</strong> Status "Diterima" akan otomatis menambah stok produk.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

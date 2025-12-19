@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings Model - Koperasi Pamandiri{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">Settings Model Prediksi</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Konfigurasi Model</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="lookback_days" class="form-label">Lookback Days</label>
+                            <input type="number" class="form-control" id="lookback_days" name="lookback_days" 
+                                   value="{{ config.lookback_days|default:30 }}" min="7" max="120">
+                            <div class="form-text">Jumlah hari historis yang digunakan untuk prediksi</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="forecast_horizon" class="form-label">Forecast Horizon</label>
+                            <input type="number" class="form-control" id="forecast_horizon" name="forecast_horizon"
+                                   value="{{ config.forecast_horizon|default:30 }}" min="7" max="60">
+                            <div class="form-text">Jumlah hari ke depan yang diprediksi</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Simpan Settings</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Informasi Model</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-5">Nama Model</dt>
+                        <dd class="col-sm-7">Enhanced N-BEATS</dd>
+                        
+                        <dt class="col-sm-5">Architecture</dt>
+                        <dd class="col-sm-7">4 Blocks, 4 Layers</dd>
+                        
+                        <dt class="col-sm-5">Hidden Dimension</dt>
+                        <dd class="col-sm-7">256</dd>
+                        
+                        <dt class="col-sm-5">Dropout Rate</dt>
+                        <dd class="col-sm-7">0.2</dd>
+                        
+                        <dt class="col-sm-5">Status</dt>
+                        <dd class="col-sm-7">
+                            <span class="badge bg-success">Active</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

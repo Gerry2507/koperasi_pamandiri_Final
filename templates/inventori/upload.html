@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Produk - Koperasi Pamandiri ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Upload Produk dari Excel</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'inventori:index' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Kembali ke Inventori
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Upload File Excel</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>Format file Excel harus memiliki kolom:</strong><br>
+                    <code>nama_barang, satuan, golongan, harga_beli, stok, harga_jual</code>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if error_details %}
+                <div class="alert alert-warning">
+                    <strong>Detail Error:</strong>
+                    <ul class="mb-0">
+                        {% for error in error_details %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Pilih File Excel</label>
+                        <input type="file" class="form-control" id="file" name="file" accept=".xlsx,.xls" required>
+                        <div class="form-text">Format yang didukung: .xlsx, .xls</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload dan Proses
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Panduan Upload</h5>
+            </div>
+            <div class="card-body">
+                <h6>Langkah-langkah:</h6>
+                <ol>
+                    <li>Pastikan file Excel sesuai format</li>
+                    <li>Klik "Choose File" dan pilih file</li>
+                    <li>Klik "Upload dan Proses"</li>
+                    <li>Tunggu hingga proses selesai</li>
+                </ol>
+
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Contoh Format</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>nama_barang</th>
+                            <th>satuan</th>
+                            <th>golongan</th>
+                            <th>harga_beli</th>
+                            <th>stok</th>
+                            <th>harga_jual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>ABC EXO MILK COFFEE</td>
+                            <td>BOTOL</td>
+                            <td>MINUMAN KOPI</td>
+                            <td>2200</td>
+                            <td>55</td>
+                            <td>2900</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

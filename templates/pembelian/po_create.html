@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+
+{% block title %}Buat Purchase Order - Koperasi Pamandiri ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Buat Purchase Order Baru</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'pembelian:index' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Kembali
+        </a>
+    </div>
+</div>
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" id="po-form">
+                    {% csrf_token %}
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <!-- Informasi PO -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="id_supplier" class="form-label">Supplier *</label>
+                                <select class="form-control" id="id_supplier" name="supplier" required>
+                                    <option value="">Pilih Supplier</option>
+                                    {% for supplier in form.supplier.field.queryset %}
+                                        <option value="{{ supplier.id }}">{{ supplier.nama }} ({{ supplier.kode }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="id_tanggal" class="form-label">Tanggal PO *</label>
+                                <input type="date" class="form-control" id="id_tanggal" name="tanggal" 
+                                       value="{{ form.tanggal.value|default:'' }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_catatan" class="form-label">Catatan</label>
+                        <textarea class="form-control" id="id_catatan" name="catatan" rows="2">{{ form.catatan.value|default:'' }}</textarea>
+                    </div>
+                    
+                    <!-- Items PO -->
+                    <div class="mb-4">
+                        <h5>Items Purchase Order</h5>
+                        <div id="items-container">
+                            <!-- Item akan ditambahkan dinamis di sini -->
+                        </div>
+                        
+                        <button type="button" id="add-item-btn" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-plus"></i> Tambah Item
+                        </button>
+                    </div>
+                    
+                    <!-- Total -->
+                    <div class="row mb-4">
+                        <div class="col-md-6 offset-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Total</h6>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Total Harga:</span>
+                                        <strong id="total-harga">Rp 0</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Simpan Purchase Order
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Template untuk item row (hidden)
+<template id="item-template">
+    <div class="item-row card mb-2">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-5">
+                    <select class="form-control produk-select" name="produk[]" required>
+                        <option value="">Pilih Produk</option>
+                        {% for produk in produk_list %}
+                            <option value="{{ produk.id }}" data-harga="{{ produk.harga_beli }}">
+                                {{ produk.nama_barang }} ({{ produk.kode }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" class="form-control quantity-input" name="quantity[]" 
+                           min="1" value="1" required>
+                </div>
+                <div class="col-md-3">
+                    <input type="number" class="form-control harga-input" name="harga[]" 
+                           step="0.01" min="0" required placeholder="Harga">
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-danger btn-sm remove-item-btn">
+                        <i class="fas fa-trash"></i> Hapus
+                    </button>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-12">
+                    <small class="text-muted subtotal-text">Subtotal: Rp 0</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</template> -->
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('PO Create JS loaded');
+    
+    const itemsContainer = document.getElementById('items-container');
+    const addItemBtn = document.getElementById('add-item-btn');
+    const totalHargaElement = document.getElementById('total-harga');
+    
+    // Template untuk item row
+    const itemTemplate = `
+    <div class="item-row card mb-2">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-5">
+                    <select class="form-control produk-select" name="produk[]" required>
+                        <option value="">Pilih Produk</option>
+                        {% for produk in produk_list %}
+                            <option value="{{ produk.id }}" data-harga="{{ produk.harga_beli|default:0 }}">
+                                {{ produk.nama_barang }} ({{ produk.kode }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" class="form-control quantity-input" name="quantity[]" min="1" value="1" required>
+                </div>
+                <div class="col-md-3">
+                    <input type="number" class="form-control harga-input" name="harga[]" step="0.01" min="0" required placeholder="Harga">
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-danger btn-sm remove-item-btn">
+                        <i class="fas fa-trash"></i> Hapus
+                    </button>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-12">
+                    <small class="text-muted subtotal-text">Subtotal: Rp 0</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    `;
+    
+    // Fungsi untuk menambah item
+    function addItem() {
+        const newItem = document.createElement('div');
+        newItem.innerHTML = itemTemplate;
+        itemsContainer.appendChild(newItem);
+        attachItemEvents(newItem);
+        calculateTotal();
+    }
+    
+    // Fungsi untuk menghapus item
+    function removeItem(item) {
+        if (document.querySelectorAll('.item-row').length > 1) {
+            item.remove();
+            calculateTotal();
+        } else {
+            alert('Minimal harus ada 1 item');
+        }
+    }
+    
+    // Fungsi untuk menghitung total
+    function calculateTotal() {
+        let total = 0;
+        const items = document.querySelectorAll('.item-row');
+        
+        items.forEach(item => {
+            const quantity = parseFloat(item.querySelector('.quantity-input').value) || 0;
+            const harga = parseFloat(item.querySelector('.harga-input').value) || 0;
+            const subtotal = quantity * harga;
+            
+            // Update subtotal text
+            item.querySelector('.subtotal-text').textContent = 'Subtotal: Rp ' + subtotal.toLocaleString('id-ID');
+            total += subtotal;
+        });
+        
+        // Update total harga
+        totalHargaElement.textContent = 'Rp ' + total.toLocaleString('id-ID');
+    }
+    
+    // Fungsi untuk auto-harga
+    function attachItemEvents(item) {
+        const quantityInput = item.querySelector('.quantity-input');
+        const hargaInput = item.querySelector('.harga-input');
+        const removeBtn = item.querySelector('.remove-item-btn');
+        const produkSelect = item.querySelector('.produk-select');
+        
+        // Event untuk input
+        quantityInput.addEventListener('input', calculateTotal);
+        hargaInput.addEventListener('input', calculateTotal);
+        
+        // Event untuk hapus
+        removeBtn.addEventListener('click', function() {
+            removeItem(item);
+        });
+        
+        // EVENT AUTO-HARGA - VERSI SIMPLE
+        produkSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const hargaBeli = selectedOption.getAttribute('data-harga');
+            
+            console.log('Produk dipilih:', selectedOption.text);
+            console.log('Data-harga attribute:', hargaBeli);
+            
+            if (hargaBeli && hargaBeli !== "0") {
+                hargaInput.value = parseFloat(hargaBeli);
+                console.log('Harga di-set ke:', hargaInput.value);
+            } else {
+                hargaInput.value = '';
+                console.log('Harga beli kosong atau 0');
+            }
+            calculateTotal();
+        });
+    }
+    
+    // Event listeners
+    addItemBtn.addEventListener('click', addItem);
+    
+    // Tambah item pertama
+    addItem();
+});
+</script>
+{% endblock %}
